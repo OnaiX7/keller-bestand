@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Category } from '../../core/models/category.model';
+import { formatCount } from '../../core/utils/format-count';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /** One row of the category list. Purely presentational. */
@@ -94,8 +95,7 @@ export class CategoryListItemComponent {
 
   readonly delete = output();
 
-  protected readonly usageLabel = computed(() => {
-    const count = this.productCount();
-    return count === 1 ? '1 Produkt' : `${count} Produkte`;
-  });
+  protected readonly usageLabel = computed(() =>
+    formatCount(this.productCount(), 'Produkt', 'Produkte'),
+  );
 }

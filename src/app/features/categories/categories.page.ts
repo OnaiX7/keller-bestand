@@ -4,6 +4,7 @@ import { Category } from '../../core/models/category.model';
 import { CategoryRepository } from '../../core/repositories/category.repository';
 import { ProductRepository } from '../../core/repositories/product.repository';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { formatCount } from '../../core/utils/format-count';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 import { FabComponent } from '../../shared/ui/fab/fab.component';
 import { NoticeComponent } from '../../shared/ui/notice/notice.component';
@@ -65,9 +66,8 @@ export class CategoriesPage {
 
 function describeDeletionError(error: unknown, category: Category): string {
   if (error instanceof CategoryInUseError) {
-    const usage =
-      error.productCount === 1 ? 'noch 1 Produkt' : `noch ${error.productCount} Produkte`;
-    return `„${category.name}“ kann nicht gelöscht werden: Es gehören ${usage} dazu. Ändere oder lösche zuerst diese Produkte.`;
+    const usage = formatCount(error.productCount, 'Produkt', 'Produkte');
+    return `„${category.name}“ kann nicht gelöscht werden: Es gehören noch ${usage} dazu. Ändere oder lösche zuerst diese Produkte.`;
   }
   return `„${category.name}“ konnte nicht gelöscht werden.`;
 }

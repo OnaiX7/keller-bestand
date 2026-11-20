@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { BackupFile } from '../../core/models/backup.model';
 import { InvalidBackupError } from '../../core/errors/invalid-backup.error';
 import { BackupService, parseBackup } from '../../core/services/backup.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { FileExportService } from '../../core/services/file-export.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { backupFileName } from '../../core/utils/backup-file-name';
+import { formatCount } from '../../core/utils/format-count';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { NoticeComponent } from '../../shared/ui/notice/notice.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
@@ -54,7 +56,7 @@ export class SettingsPage {
         title: 'Bestand überschreiben?',
         message:
           `Alle aktuellen Produkte und Arten werden durch das Backup ersetzt ` +
-          `(${backup.products.length} Produkte, ${backup.categories.length} Arten). ` +
+          `(${describeContent(backup)}). ` +
           `Das kann nicht rückgängig gemacht werden.`,
         confirmLabel: 'Überschreiben',
         destructive: true,
@@ -63,7 +65,7 @@ export class SettingsPage {
         return null;
       }
       await this.backupService.restore(backup);
-      return `Backup eingespielt: ${backup.products.length} Produkte, ${backup.categories.length} Arten.`;
+      return `Backup eingespielt: ${describeContent(backup)}.`;
     }, 'Das Backup konnte nicht eingespielt werden.');
   }
 
@@ -86,4 +88,10 @@ export class SettingsPage {
       this.busy.set(false);
     }
   }
+}
+
+function describeContent(backup: BackupFile): string {
+  const products = formatCount(backup.products.length, 'Produkt', 'Produkte');
+  const categories = formatCount(backup.categories.length, 'Art', 'Arten');
+  return `${products}, ${categories}`;
 }
