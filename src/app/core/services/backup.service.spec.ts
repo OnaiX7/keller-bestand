@@ -44,7 +44,7 @@ describe('BackupService', () => {
 
     await db.products.clear();
     await db.categories.clear();
-    await backup.restoreFromJson(exported);
+    await backup.restore(parseBackup(exported));
 
     expect(await db.categories.toArray()).toHaveLength(2);
     expect(await db.products.get(1)).toEqual({
@@ -60,7 +60,7 @@ describe('BackupService', () => {
   it('overwrites existing data on import', async () => {
     await db.categories.add({ name: 'Alt', emoji: '📦' });
 
-    await backup.restoreFromJson(backupJson());
+    await backup.restore(parseBackup(backupJson()));
 
     expect((await db.categories.toArray()).map((category) => category.name)).toEqual(['Pasta']);
   });

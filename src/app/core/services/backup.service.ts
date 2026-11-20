@@ -38,12 +38,6 @@ export class BackupService {
       await this.db.products.bulkAdd(backup.products);
     });
   }
-
-  async restoreFromJson(json: string): Promise<BackupFile> {
-    const backup = parseBackup(json);
-    await this.restore(backup);
-    return backup;
-  }
 }
 
 export function parseBackup(json: string): BackupFile {

@@ -18,6 +18,9 @@ export const MAX_CATEGORY_NAME_LENGTH = 40;
 /** Locale used for sorting so that umlauts and letter case are ordered naturally. */
 export const SORT_LOCALE = 'de';
 
+export const FALLBACK_CATEGORY_EMOJI = '📦';
+export const FALLBACK_CATEGORY_NAME = 'Ohne Art';
+
 export const THEME_STORAGE_KEY = 'keller-bestand.theme';
 export const SEEDED_META_KEY = 'defaultCategoriesSeeded';
 

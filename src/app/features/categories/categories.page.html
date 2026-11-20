@@ -1,0 +1,37 @@
+<app-page-header title="Arten" />
+
+<main class="page-content page-content--with-nav">
+  @let state = categories();
+
+  @if (errorMessage(); as message) {
+    <app-notice kind="error">{{ message }}</app-notice>
+  }
+
+  @if (state.status === 'loading') {
+    <p class="status-text" role="status">Arten werden geladen …</p>
+  } @else if (state.status === 'error') {
+    <app-notice kind="error">
+      Die Arten konnten nicht geladen werden. ({{ state.message }})
+    </app-notice>
+  } @else if (state.data.length === 0) {
+    <app-empty-state
+      emoji="🏷️"
+      title="Noch keine Arten"
+      hint="Tippe auf +, um eine Art anzulegen."
+    />
+  } @else {
+    <ul class="list" aria-label="Arten">
+      @for (category of state.data; track category.id) {
+        <li>
+          <app-category-list-item
+            [category]="category"
+            [productCount]="productCounts().get(category.id) ?? 0"
+            (delete)="deleteCategory(category)"
+          />
+        </li>
+      }
+    </ul>
+  }
+</main>
+
+<app-fab link="/categories/new" label="Art" />

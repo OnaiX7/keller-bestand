@@ -1,0 +1,67 @@
+<app-page-header title="Bestand" />
+
+<main class="page-content page-content--with-nav">
+  @let state = view();
+
+  @if (state.status === 'loading') {
+    <p class="status-text" role="status">Bestand wird geladen …</p>
+  } @else if (state.status === 'error') {
+    <app-notice kind="error">
+      Der Bestand konnte nicht geladen werden. ({{ state.message }})
+    </app-notice>
+  } @else {
+    @if (state.totalCount > 0) {
+      <div class="search">
+        <app-icon name="search" />
+        <input
+          class="input search__input"
+          type="search"
+          placeholder="Produkt suchen"
+          aria-label="Produkt suchen"
+          autocomplete="off"
+          [value]="query()"
+          (input)="onSearchInput($event)"
+        />
+      </div>
+      <app-category-filter
+        [categories]="state.categories"
+        [selectedId]="categoryFilter()"
+        (selected)="categoryFilter.set($event)"
+      />
+    }
+
+    @if (actionError(); as error) {
+      <app-notice kind="error">{{ error }}</app-notice>
+    }
+
+    @if (state.totalCount === 0) {
+      <app-empty-state
+        emoji="🧺"
+        title="Noch keine Produkte"
+        hint="Tippe auf +, um dein erstes Produkt anzulegen."
+      />
+    } @else if (state.visibleItems.length === 0) {
+      <app-empty-state
+        emoji="🔍"
+        title="Nichts gefunden"
+        hint="Zu deiner Suche passt kein Produkt."
+      >
+        <button type="button" class="btn" (click)="resetFilters()">Filter zurücksetzen</button>
+      </app-empty-state>
+    } @else {
+      <ul class="list" aria-label="Produkte">
+        @for (item of state.visibleItems; track item.product.id) {
+          <li>
+            <app-product-list-item
+              [item]="item"
+              (increment)="changeQuantity(item.product, quantityStep)"
+              (decrement)="changeQuantity(item.product, -quantityStep)"
+            />
+          </li>
+        }
+      </ul>
+    }
+  }
+</main>
+
+<app-fab link="/products/new" label="Produkt" />

@@ -1,0 +1,136 @@
+<app-page-header
+  [title]="isEditMode() ? 'Produkt bearbeiten' : 'Neues Produkt'"
+  [showBack]="true"
+  (back)="cancel()"
+/>
+
+<main class="page-content">
+  @switch (loadStatus()) {
+    @case ('loading') {
+      <p class="status-text" role="status">Wird geladen …</p>
+    }
+    @case ('not-found') {
+      <app-notice kind="error">Dieses Produkt gibt es nicht (mehr).</app-notice>
+      <a class="btn" routerLink="/inventory">Zum Bestand</a>
+    }
+    @case ('error') {
+      <app-notice kind="error">Das Produkt konnte nicht geladen werden.</app-notice>
+    }
+    @case ('ready') {
+      @let categoryState = categories();
+
+      @if (categoryState.status === 'ready' && categoryState.data.length === 0) {
+        <app-notice kind="info">
+          Es gibt noch keine Art. Lege zuerst eine Art an, damit du Produkte zuordnen kannst.
+        </app-notice>
+        <a class="btn btn--primary" routerLink="/categories/new">Art anlegen</a>
+      } @else {
+        <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="field">
+            <label class="field__label" for="product-name">Name</label>
+            <input
+              id="product-name"
+              class="input"
+              type="text"
+              formControlName="name"
+              autocomplete="off"
+              [maxlength]="maxNameLength"
+              [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched"
+            />
+            @if (form.controls.name.invalid && form.controls.name.touched) {
+              <span class="field__error" role="alert">Bitte gib einen Namen ein.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="product-description">Beschreibung (optional)</label>
+            <textarea
+              id="product-description"
+              class="input"
+              rows="2"
+              formControlName="description"
+              [maxlength]="maxDescriptionLength"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="product-category">Art</label>
+            <select
+              id="product-category"
+              class="input"
+              formControlName="categoryId"
+              [attr.aria-invalid]="
+                form.controls.categoryId.invalid && form.controls.categoryId.touched
+              "
+            >
+              <option [ngValue]="null" disabled>Art wählen …</option>
+              @if (categoryState.status === 'ready') {
+                @for (category of categoryState.data; track category.id) {
+                  <option [ngValue]="category.id">{{ category.emoji }} {{ category.name }}</option>
+                }
+              }
+            </select>
+            @if (categoryState.status === 'error') {
+              <span class="field__error" role="alert">Die Arten konnten nicht geladen werden.</span>
+            } @else if (form.controls.categoryId.invalid && form.controls.categoryId.touched) {
+              <span class="field__error" role="alert">Bitte wähle eine Art.</span>
+            }
+          </div>
+
+          @if (isEditMode()) {
+            <section class="field quantity-card card" aria-labelledby="quantity-heading">
+              <h2 id="quantity-heading" class="field__label">Menge</h2>
+              <app-quantity-stepper
+                size="large"
+                [quantity]="quantity()"
+                [label]="form.controls.name.value"
+                (increment)="changeQuantity(quantityStep)"
+                (decrement)="changeQuantity(-quantityStep)"
+              />
+              <span class="field__hint">Wird sofort gespeichert.</span>
+            </section>
+          } @else {
+            <div class="field">
+              <label class="field__label" for="product-quantity">Startmenge</label>
+              <input
+                id="product-quantity"
+                class="input"
+                type="number"
+                inputmode="numeric"
+                formControlName="quantity"
+                [min]="minQuantity"
+                [max]="maxQuantity"
+                [step]="quantityStep"
+                [attr.aria-invalid]="form.controls.quantity.invalid"
+              />
+              @if (form.controls.quantity.invalid) {
+                <span class="field__error" role="alert">
+                  Bitte gib eine ganze Zahl von {{ minQuantity }} bis {{ maxQuantity }} ein.
+                </span>
+              }
+            </div>
+          }
+
+          @if (errorMessage(); as message) {
+            <app-notice kind="error">{{ message }}</app-notice>
+          }
+
+          <div class="actions">
+            <button type="submit" class="btn btn--primary btn--block" [disabled]="saving()">
+              Speichern
+            </button>
+            @if (isEditMode()) {
+              <button
+                type="button"
+                class="btn btn--danger-outline btn--block"
+                (click)="deleteProduct()"
+              >
+                Produkt löschen
+              </button>
+            }
+          </div>
+        </form>
+      }
+    }
+  }
+</main>

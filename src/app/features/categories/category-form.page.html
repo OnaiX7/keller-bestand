@@ -1,0 +1,68 @@
+<app-page-header
+  [title]="isEditMode() ? 'Art bearbeiten' : 'Neue Art'"
+  [showBack]="true"
+  (back)="cancel()"
+/>
+
+<main class="page-content">
+  @switch (loadStatus()) {
+    @case ('loading') {
+      <p class="status-text" role="status">Wird geladen …</p>
+    }
+    @case ('not-found') {
+      <app-notice kind="error">Diese Art gibt es nicht (mehr).</app-notice>
+      <a class="btn" routerLink="/categories">Zu den Arten</a>
+    }
+    @case ('error') {
+      <app-notice kind="error">Die Art konnte nicht geladen werden.</app-notice>
+    }
+    @case ('ready') {
+      <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="field">
+          <span class="field__label" id="emoji-label">Emoji</span>
+          <button
+            type="button"
+            class="emoji-button"
+            aria-labelledby="emoji-label"
+            [attr.aria-expanded]="pickerOpen()"
+            (click)="pickerOpen.set(!pickerOpen())"
+          >
+            <span class="emoji-button__emoji" aria-hidden="true">{{
+              form.controls.emoji.value
+            }}</span>
+            <span class="emoji-button__text">
+              {{ pickerOpen() ? 'Auswahl schließen' : 'Emoji ändern' }}
+            </span>
+          </button>
+          @if (pickerOpen()) {
+            <app-emoji-picker (emojiSelected)="selectEmoji($event)" />
+          }
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="category-name">Name</label>
+          <input
+            id="category-name"
+            class="input"
+            type="text"
+            formControlName="name"
+            autocomplete="off"
+            [maxlength]="maxNameLength"
+            [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched"
+          />
+          @if (form.controls.name.invalid && form.controls.name.touched) {
+            <span class="field__error" role="alert">Bitte gib einen Namen ein.</span>
+          }
+        </div>
+
+        @if (errorMessage(); as message) {
+          <app-notice kind="error">{{ message }}</app-notice>
+        }
+
+        <button type="submit" class="btn btn--primary btn--block" [disabled]="saving()">
+          Speichern
+        </button>
+      </form>
+    }
+  }
+</main>

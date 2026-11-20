@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { KellerDatabase } from '../database/keller-database';
 import { liveQuerySignal } from '../database/live-query-signal';
-import { Product, ProductDraft } from '../models/product.model';
+import { Product, ProductDetails, ProductDraft } from '../models/product.model';
 import { applyQuantityDelta, clampQuantity } from '../utils/quantity';
 import { sortByName } from '../utils/sort';
 
@@ -17,11 +17,15 @@ export class ProductRepository {
   }
 
   add(draft: ProductDraft): Promise<number> {
-    return this.db.products.add(normalizeDraft(draft));
+    return this.db.products.add({
+      ...normalizeDetails(draft),
+      quantity: clampQuantity(draft.quantity),
+    });
   }
 
-  async update(id: number, draft: ProductDraft): Promise<void> {
-    const updatedCount = await this.db.products.update(id, normalizeDraft(draft));
+  /** Updates name, description and category. The quantity is deliberately left untouched. */
+  async update(id: number, details: ProductDetails): Promise<void> {
+    const updatedCount = await this.db.products.update(id, normalizeDetails(details));
     if (updatedCount === 0) {
       throw new Error(`Product ${id} does not exist.`);
     }
@@ -32,28 +36,26 @@ export class ProductRepository {
   }
 
   /**
-   * Changes the quantity atomically so rapid taps never lose an update, and clamps the result
-   * so the stock can never become negative.
+   * Reads, clamps and writes the quantity in one transaction so rapid taps never lose an update
+   * and the stock can never become negative. Returns the new quantity.
    */
-  async adjustQuantity(id: number, delta: number): Promise<void> {
-    await this.db.products
-      .where('id')
-      .equals(id)
-      .modify((product) => {
-        product.quantity = applyQuantityDelta(product.quantity, delta);
-      });
-  }
-
-  countByCategory(categoryId: number): Promise<number> {
-    return this.db.products.where('categoryId').equals(categoryId).count();
+  adjustQuantity(id: number, delta: number): Promise<number> {
+    return this.db.transaction('rw', this.db.products, async () => {
+      const product = await this.db.products.get(id);
+      if (!product) {
+        throw new Error(`Product ${id} does not exist.`);
+      }
+      const quantity = applyQuantityDelta(product.quantity, delta);
+      await this.db.products.update(id, { quantity });
+      return quantity;
+    });
   }
 }
 
-function normalizeDraft(draft: ProductDraft): ProductDraft {
+function normalizeDetails(details: ProductDetails): ProductDetails {
   return {
-    name: draft.name.trim(),
-    description: draft.description.trim(),
-    categoryId: draft.categoryId,
-    quantity: clampQuantity(draft.quantity),
+    name: details.name.trim(),
+    description: details.description.trim(),
+    categoryId: details.categoryId,
   };
 }

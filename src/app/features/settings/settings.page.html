@@ -1,0 +1,42 @@
+<app-page-header title="Einstellungen" />
+
+<main class="page-content page-content--with-nav">
+  <section class="section" aria-labelledby="theme-heading">
+    <h2 id="theme-heading">Design</h2>
+    <app-theme-picker
+      [themes]="theme.themes"
+      [selectedId]="theme.current().id"
+      (selected)="theme.select($event)"
+    />
+  </section>
+
+  <section class="section" aria-labelledby="backup-heading">
+    <h2 id="backup-heading">Backup</h2>
+    <p class="hint">
+      Alle Daten liegen nur auf diesem Gerät. Exportiere sie regelmäßig als Datei, damit nichts
+      verloren geht, zum Beispiel beim Gerätewechsel.
+    </p>
+
+    @if (message(); as current) {
+      <app-notice [kind]="current.kind">{{ current.text }}</app-notice>
+    }
+
+    <div class="buttons">
+      <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="exportBackup()">
+        <app-icon name="download" />
+        Backup exportieren
+      </button>
+      <label class="btn" [class.btn--disabled]="busy()">
+        <app-icon name="upload" />
+        Backup importieren
+        <input
+          class="visually-hidden"
+          type="file"
+          accept="application/json,.json"
+          [disabled]="busy()"
+          (change)="importBackup($event)"
+        />
+      </label>
+    </div>
+  </section>
+</main>

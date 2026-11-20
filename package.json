@@ -30,7 +30,6 @@
     "@capacitor/filesystem": "^8.1.5",
     "@capacitor/share": "^8.0.3",
     "@capacitor/splash-screen": "^8.0.2",
-    "@capacitor/status-bar": "^8.0.4",
     "dexie": "^4.4.7",
     "emoji-picker-element": "^1.29.1",
     "emoji-picker-element-data": "^1.8.0",

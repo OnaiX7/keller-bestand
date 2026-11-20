@@ -38,11 +38,12 @@ describe('ProductRepository', () => {
   });
 
   describe('adjustQuantity', () => {
-    it('increases the quantity by one', async () => {
+    it('increases the quantity by one and returns the new value', async () => {
       const id = await repository.add(BASE_DRAFT);
 
-      await repository.adjustQuantity(id, 1);
+      const result = await repository.adjustQuantity(id, 1);
 
+      expect(result).toBe(3);
       expect(await quantityOf(id)).toBe(3);
     });
 
@@ -77,16 +78,28 @@ describe('ProductRepository', () => {
     expect(await quantityOf(id)).toBe(0);
   });
 
-  it('updates an existing product', async () => {
-    const id = await repository.add(BASE_DRAFT);
+  it('updates the details of a product but keeps its quantity', async () => {
+    const id = await repository.add({ ...BASE_DRAFT, quantity: 7 });
 
-    await repository.update(id, { ...BASE_DRAFT, name: 'Tagliatelle', quantity: 7 });
+    await repository.update(id, { name: 'Tagliatelle', description: 'frisch', categoryId: 3 });
 
-    expect(await repository.getById(id)).toMatchObject({ name: 'Tagliatelle', quantity: 7 });
+    expect(await repository.getById(id)).toEqual({
+      id,
+      name: 'Tagliatelle',
+      description: 'frisch',
+      categoryId: 3,
+      quantity: 7,
+    });
   });
 
   it('rejects updating a product that does not exist', async () => {
-    await expect(repository.update(999, BASE_DRAFT)).rejects.toThrow();
+    await expect(
+      repository.update(999, { name: 'X', description: '', categoryId: 1 }),
+    ).rejects.toThrow();
+  });
+
+  it('rejects changing the quantity of a product that does not exist', async () => {
+    await expect(repository.adjustQuantity(999, 1)).rejects.toThrow();
   });
 
   it('removes a product', async () => {
