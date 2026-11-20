@@ -13,6 +13,7 @@
     "format:check": "prettier --check .",
     "android:sync": "ng build && npx cap sync android",
     "android:open": "npx cap open android",
+    "assets:placeholders": "node scripts/generate-placeholder-assets.mjs",
     "android:assets": "npx capacitor-assets generate --android"
   },
   "private": true,
@@ -49,6 +50,7 @@
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
+    "sharp": "^0.35.5",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"
