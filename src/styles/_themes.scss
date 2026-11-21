@@ -96,3 +96,23 @@
   --color-focus: #9a3412;
   --shadow-raised: 0 4px 14px rgb(90 40 10 / 0.22);
 }
+
+// Altrosa: dusty rose accents on a soft light-coral background
+[data-theme='rose'] {
+  --color-bg: #fbe9e5;
+  --color-surface: #fff8f6;
+  --color-surface-alt: #f5d9d3;
+  --color-text: #2e1a1d;
+  --color-text-muted: #6e5156;
+  --color-border: #e8c3c0;
+  --color-primary: #a84b62;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #f6d3d9;
+  --color-danger: #b42318;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #fdecea;
+  --color-success: #1b7f3b;
+  --color-success-soft: #e2f4e8;
+  --color-focus: #7f3248;
+  --shadow-raised: 0 4px 14px rgb(100 40 50 / 0.22);
+}

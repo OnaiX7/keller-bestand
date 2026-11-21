@@ -8,4 +8,5 @@ export const THEMES: readonly Theme[] = [
   { id: 'blue', label: 'Blau', colorScheme: 'light' },
   { id: 'green', label: 'Grün', colorScheme: 'light' },
   { id: 'orange', label: 'Orange', colorScheme: 'light' },
+  { id: 'rose', label: 'Altrosa', colorScheme: 'light' },
 ];
